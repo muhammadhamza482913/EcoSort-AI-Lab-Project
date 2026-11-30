@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoSort AI | Smart Waste Sorting</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+ --bg:#080e0b; --panel:#101a14; --green:#54ed9b;
+ --muted:#9aada1; --white:#f3faf5; --line:#25362c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif}
+header{height:76px;padding:0 7%;display:flex;align-items:center;
+ justify-content:space-between;border-bottom:1px solid var(--line);
+ position:sticky;top:0;background:#080e0bf2;z-index:5}
+.logo{font-family:'Space Grotesk';font-size:23px;font-weight:700}
+.logo span{color:var(--green)}
+nav{display:flex;gap:25px}
+nav a{color:var(--muted);text-decoration:none;font-size:14px}
+nav a:hover{color:var(--green)}
+.hero{padding:90px 7% 65px;text-align:center;
+ background:radial-gradient(ellipse at 50% 0%,#16472b55,transparent 65%)}
+.tag{display:inline-block;border:1px solid #285d3d;color:var(--green);
+ padding:8px 15px;border-radius:30px;font-size:12px;letter-spacing:1px}
+h1{font-family:'Space Grotesk';font-size:clamp(38px,6vw,68px);
+ line-height:1.1;margin:25px 0 18px}
+h1 span{color:var(--green)}
+.hero p{color:var(--muted);max-width:620px;margin:auto;line-height:1.8}
+main{max-width:1050px;margin:0 auto;padding:25px 20px 80px}
+.section-title{text-align:center;margin:30px 0}
+.section-title h2{font-family:'Space Grotesk';font-size:30px}
+.section-title p{color:var(--muted);margin-top:8px}
+.sorter{background:var(--panel);border:1px solid var(--line);
+ border-radius:22px;padding:30px;max-width:760px;margin:0 auto}
+.label{font-size:13px;color:var(--muted);margin-bottom:12px;display:block}
+.inputrow{display:flex;gap:10px}
+input{width:100%;padding:17px;background:#0a120d;color:white;
+ border:1px solid var(--line);border-radius:12px;font-size:16px;outline:none}
+input:focus{border-color:var(--green)}
+button{cursor:pointer;border:0;border-radius:11px;padding:14px 20px;
+ font-weight:700;font-size:14px;transition:.2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.primary{background:var(--green);color:#062112;white-space:nowrap}
+.voice{background:#203b2b;color:var(--green);white-space:nowrap}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.chip{background:#1b2a20;border:1px solid var(--line);color:#b9cbbf;
+ padding:8px 12px;border-radius:30px;font-size:12px}
+.result{display:none;margin-top:25px;border-radius:17px;
+ padding:25px;text-align:center;background:#0a130e;border:1px solid var(--line)}
+.result.show{display:block;animation:appear .35s ease}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.result .category{font-size:12px;letter-spacing:2px;font-weight:800}
+.arrow{font-size:90px;line-height:1.4;font-weight:700;animation:bounce 1.5s infinite}
+@keyframes bounce{50%{transform:translateY(-9px)}}
+.result h3{font-size:25px;margin:5px}
+.result p{color:var(--muted);line-height:1.7;margin-top:10px}
+.result .direction{font-weight:700;margin-top:12px}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:30px}
+.bin{padding:22px 12px;text-align:center;background:var(--panel);
+ border:1px solid var(--line);border-radius:17px}
+.bin .emoji{font-size:35px}
+.bin h3{font-size:15px;margin:10px 0 5px}
+.bin p{font-size:12px;color:var(--muted)}
+.green{color:#54ed9b}.blue{color:#5baeff}.red{color:#ff7474}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:45px}
+.info{background:var(--panel);border:1px solid var(--line);
+ border-radius:17px;padding:25px}
+.info h3{margin-bottom:15px;font-family:'Space Grotesk'}
+.info p{font-size:14px;color:var(--muted);line-height:1.8}
+.stat{font-size:30px;color:var(--green);font-weight:800}
+.history{margin-top:45px;background:var(--panel);padding:25px;
+ border:1px solid var(--line);border-radius:17px}
+.history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.history h3{font-family:'Space Grotesk'}
+.history-row{display:flex;justify-content:space-between;padding:12px 0;
+ border-bottom:1px solid var(--line);font-size:13px;gap:10px}
+.history-row span:last-child{color:var(--muted)}
+.clear{background:#28362d;color:#d4e4d8;padding:8px 12px;font-size:12px}
+footer{text-align:center;border-top:1px solid var(--line);
+ padding:30px;color:var(--muted);font-size:12px}
+@media(max-width:650px){
+ nav{gap:12px}nav a{font-size:11px}
+ header{padding:0 4%}.logo{font-size:19px}
+ .hero{padding:65px 5% 45px}
+ .sorter{padding:20px}
+ .inputrow{flex-wrap:wrap}
+ .inputrow button{flex:1}
+ .bins{gap:8px}.bin{padding:17px 6px}
+ .bin h3{font-size:12px}
+ .info-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">EcoSort<span> AI.</span></div>
+ <nav>
+  <a href="#sorter">Smart Sorter</a>
+  <a href="#categories">Categories</a>
+  <a href="#analytics">Analytics</a>
+ </nav>
+</header>
+
+<section class="hero">
+ <div class="tag">SMART WASTE MANAGEMENT</div>
+ <h1>Think Smart.<br><span>Sort Right.</span> Save Earth.</h1>
+ <p>Your intelligent waste sorting companion. Identify everyday waste
+ and get instant guidance on where it belongs.</p>
+</section>
+
+<main>
+ <section id="sorter">
+  <div class="section-title">
+   <h2>Smart Waste Sorter</h2>
+   <p>What would you like to dispose of today?</p>
+  </div>
+  <div class="sorter">
+   <label class="label" for="waste">ENTER A WASTE ITEM</label>
+   <div class="inputrow">
+    <input id="waste" placeholder="e.g. banana peel, plastic bottle..."
+     onkeydown="if(event.key==='Enter') classify()">
+    <button class="voice" onclick="listen()">🎙 Voice</button>
+    <button class="primary" onclick="classify()">Sort Waste →</button>
+   </div>
+   <div class="examples">
+    <button class="chip" onclick="example('Banana peel')">Banana peel</button>
+    <button class="chip" onclick="example('Plastic bottle')">Plastic bottle</button>
+    <button class="chip" onclick="example('Used tissue')">Used tissue</button>
+    <button class="chip" onclick="example('Cardboard box')">Cardboard box</button>
+    <button class="chip" onclick="example('Apple core')">Apple core</button>
+   </div>
+   <div class="result" id="result">
+    <div class="category" id="category"></div>
+    <div class="arrow" id="arrow"></div>
+    <h3 id="resultTitle"></h3>
+    <div class="direction" id="direction"></div>
+    <p id="explanation"></p>
+    <p id="confidence"></p>
+   </div>
+  </div>
+ </section>
+
+ <section id="categories">
+  <div class="section-title">
+   <h2>Three Simple Categories</h2>
+   <p>Every item has a direction. Every direction has a purpose.</p>
+  </div>
+  <div class="bins">
+   <div class="bin">
+    <div class="emoji">🌱</div>
+    <h3 class="green">ORGANIC</h3>
+    <p>Green bin · LEFT ←</p>
+   </div>
+   <div class="bin">
+    <div class="emoji">♻️</div>
+    <h3 class="blue">RECYCLABLE</h3>
+    <p>Blue bin · UP ↑</p>
+   </div>
+   <div class="bin">
+    <div class="emoji">🗑️</div>
+    <h3 class="red">GENERAL</h3>
+    <p>Red bin · RIGHT →</p>
+   </div>
+  </div>
+ </section>
+
+ <section id="analytics" class="info-grid">
+  <div class="info">
+   <h3>📊 Your Sorting Activity</h3>
+   <div class="stat" id="total">0</div>
+   <p>Items classified in this browser</p>
+   <p id="breakdown" style="margin-top:15px">🌱 Organic: 0<br>
+   ♻️ Recyclable: 0<br>🗑️ General: 0</p>
+  </div>
+  <div class="info">
+   <h3>🌍 Why Sort Waste?</h3>
+   <p>Correct waste separation can help recover useful materials,
+   support composting and reduce contamination in recycling streams.
+   Always follow your local waste disposal guidelines.</p>
+  </div>
+ </section>
+
+ <section class="history">
+  <div class="history-head">
+   <h3>Recent Classifications</h3>
+   <button class="clear" onclick="clearHistory()">Clear History</button>
+  </div>
+  <div id="historyList"><p style="color:#9aada1;font-size:13px">No items classified yet.</p></div>
+ </section>
+</main>
+
+<footer>
+ EcoSort AI · Think Smart. Sort Right. Save Earth.<br><br>
+ General sorting guidance only. Local recycling rules may vary.
+</footer>
+
+<script>
+const rules = {
+ organic: [
+  'banana peel','apple core','fruit peel','vegetable peel','food scraps',
+  'leftover food','coffee grounds','tea leaves','eggshell','leaves',
+  'grass','flowers','bread','rice','potato peel','orange peel'
+ ],
+ recyclable: [
+  'plastic bottle','water bottle','cardboard','cardboard box','paper',
+  'newspaper','magazine','glass bottle','glass jar','aluminium can',
+  'aluminum can','tin can','metal can','clean plastic container',
+  'milk carton'
+ ],
+ general: [
+  'used tissue','tissue paper','diaper','nappy','broken ceramic',
+  'chip packet','candy wrapper','cigarette butt','styrofoam',
+  'thermocol','sanitary pad','dust','sweeping'
+ ]
+};
+
+let historyData = JSON.parse(localStorage.getItem('ecosortHistory') || '[]');
+
+function example(item){
+ document.getElementById('waste').value=item;
+ classify();
+}
+
+function classify(){
+ const input=document.getElementById('waste').value.trim().toLowerCase();
+ if(!input){alert('Please enter a waste item first.');return;}
+
+ let category='general';
+ let matched=false;
+
+ // Match longer phrases first
+ const all = [
+  ...rules.organic.map(x=>[x,'organic']),
+  ...rules.recyclable.map(x=>[x,'recyclable']),
+  ...rules.general.map(x=>[x,'general'])
+ ].sort((a,b)=>b[0].length-a[0].length);
+
+ for(const [word,type] of all){
+  if(input.includes(word)){category=type;matched=true;break;}
+ }
+
+ const data={
+  organic:{
+   title:'Organic / Compost',arrow:'←',direction:'GO LEFT · GREEN BIN',
+   color:'#54ed9b',emoji:'🌱',
+   explanation:'This item is generally biodegradable. Place it in an organic waste or compost bin where accepted.'
+  },
+  recyclable:{
+   title:'Recyclable',arrow:'↑',direction:'GO STRAIGHT · BLUE BIN',
+   color:'#5baeff',emoji:'♻️',
+   explanation:'This material may be recyclable. Empty and clean the item before placing it in an accepted recycling stream.'
+  },
+  general:{
+   title:'General Waste',arrow:'→',direction:'GO RIGHT · RED BIN',
+   color:'#ff7474',emoji:'🗑️',
+   explanation:'This item is not identified as recyclable or compostable by this basic rule engine. Check local disposal guidance.'
+  }
+ }[category];
+
+ document.getElementById('category').textContent=data.emoji+'  '+category.toUpperCase();
+ document.getElementById('category').style.color=data.color;
+ document.getElementById('arrow').textContent=data.arrow;
+ document.getElementById('arrow').style.color=data.color;
+ document.getElementById('resultTitle').textContent=data.title;
+ document.getElementById('direction').textContent=data.direction;
+ document.getElementById('direction').style.color=data.color;
+ document.getElementById('explanation').textContent=data.explanation;
+ document.getElementById('confidence').textContent=matched?
+  'Rule match found · Basic rule-based result':
+  'No exact rule match · Default general-waste suggestion. Please verify manually.';
+ document.getElementById('result').classList.add('show');
+
+ historyData.unshift({item:input,category:category,time:new Date().toLocaleString()});
+ historyData=historyData.slice(0,50);
+ localStorage.setItem('ecosortHistory',JSON.stringify(historyData));
+ updateDashboard();
+}
+
+function updateDashboard(){
+ document.getElementById('total').textContent=historyData.length;
+ const count={organic:0,recyclable:0,general:0};
+ historyData.forEach(x=>count[x.category]++);
+ document.getElementById('breakdown').innerHTML=
+  '🌱 Organic: '+count.organic+'<br>♻️ Recyclable: '+count.recyclable+
+  '<br>🗑️ General: '+count.general;
+
+ const list=document.getElementById('historyList');
+ if(!historyData.length){
+  list.innerHTML='<p style="color:#9aada1;font-size:13px">No items classified yet.</p>';
+  return;
+ }
+ list.innerHTML=historyData.slice(0,8).map(x=>
+  '<div class="history-row"><span>'+escapeHTML(x.item)+'</span>'+
+  '<span>'+x.category.toUpperCase()+'</span></div>'
+ ).join('');
+}
+
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function clearHistory(){
+ if(confirm('Clear all classification history?')){
+  historyData=[];
+  localStorage.removeItem('ecosortHistory');
+  updateDashboard();
+ }
+}
+
+function listen(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){alert('Voice input is not supported in this browser. Try Chrome.');return;}
+ const recognition=new SpeechRecognition();
+ recognition.lang='en-US';
+ recognition.onresult=e=>{
+  document.getElementById('waste').value=e.results[0][0].transcript;
+  classify();
+ };
+ recognition.onerror=()=>alert('Could not recognize speech. Please try again.');
+ recognition.start();
+}
+
+updateDashboard();
+</script>
+</body>
+</html>
